@@ -1,0 +1,9 @@
+import React, { useEffect, useState } from 'react';
+import ProductArt from '../common/ProductArt';
+
+export default function CircularCarousel({ items, onSelect }) {
+  const [active, setActive] = useState(0); const [paused, setPaused] = useState(false); const count = items.length;
+  useEffect(() => { if (paused || !count) return undefined; const timer = window.setInterval(() => setActive((index) => (index + 1) % count), 3000); return () => window.clearInterval(timer); }, [count, paused]);
+  const move = (step) => setActive((index) => (index + step + count) % count);
+  return <section className="circular-carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}><div className="carousel-intro"><span className="eyebrow">The collection</span><h2>Find your<br /><em>next essential.</em></h2><p>Six considered objects, each designed to make everyday life feel a little more effortless.</p></div><div className="carousel-ring" aria-live="polite">{items.map((item, index) => { let offset = index - active; if (offset > count / 2) offset -= count; if (offset < -count / 2) offset += count; return <button key={item.id} className={`carousel-card ${offset === 0 ? 'is-active' : ''}`} style={{ '--offset': offset, '--distance': Math.abs(offset) }} onClick={() => { setActive(index); onSelect(item); }} aria-label={`View ${item.name}`}><ProductArt type={item.image} /><span className="carousel-card-shade" /><span className="carousel-card-copy"><small>{item.category}</small><strong>{item.name}</strong></span></button>; })}</div><div className="carousel-controls"><button className="carousel-arrow" onClick={() => move(-1)} aria-label="Previous product">←</button><span>{String(active + 1).padStart(2, '0')} <i>/</i> {String(count).padStart(2, '0')}</span><button className="carousel-arrow" onClick={() => move(1)} aria-label="Next product">→</button></div></section>;
+}
